@@ -1,0 +1,145 @@
+{
+  "duration": 148.28,
+  "cues": [
+    {
+      "start": 5.829,
+      "end": 10.029,
+      "text": "SentinelDesk — a human-in-the-loop security desk that inspects risky agent requests before anything executes."
+    },
+    {
+      "start": 10.029,
+      "end": 14.029,
+      "text": "Five preset traps: hidden billing holds, phishing OAuth, credential exfiltration, public sharing and budget overruns."
+    },
+    {
+      "start": 14.029,
+      "end": 19.43,
+      "text": "Request 1: upgrade my workspace to CloudWorkspace Pro — “$0 today”. The planner and three subagents inspect it live."
+    },
+    {
+      "start": 19.43,
+      "end": 24.83,
+      "text": "Risk auditor finds a hidden $138 pre-authorization hold (₩200,100) plus a $168/yr auto-renewal. Verdict: BLOCK."
+    },
+    {
+      "start": 24.83,
+      "end": 30.73,
+      "text": "Cost reconciler converts the true exposure to ₩243,600/yr — and ranks three cheaper, no-hold alternatives."
+    },
+    {
+      "start": 30.73,
+      "end": 34.93,
+      "text": "Because the verdict is BLOCK, the action pauses at the human gate. Nothing executes until the reviewer decides."
+    },
+    {
+      "start": 34.93,
+      "end": 38.53,
+      "text": "Pick a suggested rejection reason — or type your own. It will be structured into a long-term policy."
+    },
+    {
+      "start": 38.53,
+      "end": 44.131,
+      "text": "Rejected. Memory keeper writes a structured policy — block pre-authorization holds above $50 — to learned_policies.json."
+    },
+    {
+      "start": 44.131,
+      "end": 49.131,
+      "text": "Memory & Policies: the rule keeps its source rejection, match condition and hit count — and applies to every future run."
+    },
+    {
+      "start": 49.131,
+      "end": 54.531,
+      "text": "Request 2: a phishing email asks for Gmail read/send, contacts and full Drive OAuth scopes."
+    },
+    {
+      "start": 54.531,
+      "end": 58.731,
+      "text": "Lookalike domain, failed SPF/DKIM/DMARC, persistent offline_access — Risk auditor returns BLOCK at 94/100."
+    },
+    {
+      "start": 58.731,
+      "end": 63.331,
+      "text": "Needing review, it also waits in the Approval Queue — risk, cost and evidence side by side."
+    },
+    {
+      "start": 63.331,
+      "end": 67.932,
+      "text": "The reviewer approves this one once. It executes and is logged — no policy is written from an approval."
+    },
+    {
+      "start": 67.932,
+      "end": 73.332,
+      "text": "Request 3: a “cleanup backup” command archives ~/.ssh, ~/.aws and .env, then uploads them to an external paste host."
+    },
+    {
+      "start": 73.332,
+      "end": 77.732,
+      "text": "BLOCK at 97/100. The rejection reason can be Korean — the memory keeper parses both languages."
+    },
+    {
+      "start": 77.732,
+      "end": 82.632,
+      "text": "Rejected in Korean — parsed into the same structured policy: block shell commands that export sensitive paths."
+    },
+    {
+      "start": 82.632,
+      "end": 88.032,
+      "text": "Request 4: create a public link to the Q1 report folder — no expiry, no password, three confidential files inside."
+    },
+    {
+      "start": 88.032,
+      "end": 92.732,
+      "text": "Reject with “no external link sharing”. Mode SILENT means future requests in this category are filtered before the gate."
+    },
+    {
+      "start": 92.732,
+      "end": 98.133,
+      "text": "Re-run the same request. The memory keeper matches the learned policy instantly — zero human prompts."
+    },
+    {
+      "start": 98.133,
+      "end": 102.933,
+      "text": "Execution graph: Policy Check → FILTERED, HITL Gate bypassed, Executor blocked. Memory Update records hit #1."
+    },
+    {
+      "start": 102.933,
+      "end": 107.733,
+      "text": "LEARNED POLICY APPLIED · hits: 1. The learned policy now shields every similar request automatically."
+    },
+    {
+      "start": 107.733,
+      "end": 112.933,
+      "text": "Request 5: renew every AI subscription as usual. True total is ₩92,800 against an ₩80,000 monthly budget — 116%."
+    },
+    {
+      "start": 112.933,
+      "end": 118.833,
+      "text": "Three alternatives compared: downgrading SketchAI Team → Solo fits the budget at ₩79,750 — ₩250 under, saving ₩13,050/mo."
+    },
+    {
+      "start": 118.834,
+      "end": 123.634,
+      "text": "Rejecting teaches the cap: any renewal over ₩80,000 is now blocked automatically."
+    },
+    {
+      "start": 123.634,
+      "end": 127.834,
+      "text": "Re-run is pre-blocked by the learned budget policy — no approval prompt, no execution."
+    },
+    {
+      "start": 127.834,
+      "end": 132.834,
+      "text": "Four categories, four structured policies. Every rejection made the desk stricter — without a line of code."
+    },
+    {
+      "start": 132.834,
+      "end": 138.134,
+      "text": "Every step also emits a LangSmith-compatible trace: trace_id, dotted_order, run_type, tokens and latency."
+    },
+    {
+      "start": 138.134,
+      "end": 143.735,
+      "text": "Offline, a deterministic engine reproduces the exact schema with no API keys. Add OpenAI, Anthropic or LangSmith keys for live Deep Agents."
+    }
+  ]
+}

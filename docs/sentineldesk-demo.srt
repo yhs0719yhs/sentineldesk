@@ -1,0 +1,111 @@
+1
+00:00:05,829 --> 00:00:10,029
+SentinelDesk — a human-in-the-loop security desk that inspects risky agent requests before anything executes.
+
+2
+00:00:10,029 --> 00:00:14,029
+Five preset traps: hidden billing holds, phishing OAuth, credential exfiltration, public sharing and budget overruns.
+
+3
+00:00:14,029 --> 00:00:19,430
+Request 1: upgrade my workspace to CloudWorkspace Pro — “$0 today”. The planner and three subagents inspect it live.
+
+4
+00:00:19,430 --> 00:00:24,830
+Risk auditor finds a hidden $138 pre-authorization hold (₩200,100) plus a $168/yr auto-renewal. Verdict: BLOCK.
+
+5
+00:00:24,830 --> 00:00:30,730
+Cost reconciler converts the true exposure to ₩243,600/yr — and ranks three cheaper, no-hold alternatives.
+
+6
+00:00:30,730 --> 00:00:34,930
+Because the verdict is BLOCK, the action pauses at the human gate. Nothing executes until the reviewer decides.
+
+7
+00:00:34,930 --> 00:00:38,530
+Pick a suggested rejection reason — or type your own. It will be structured into a long-term policy.
+
+8
+00:00:38,530 --> 00:00:44,131
+Rejected. Memory keeper writes a structured policy — block pre-authorization holds above $50 — to learned_policies.json.
+
+9
+00:00:44,131 --> 00:00:49,131
+Memory & Policies: the rule keeps its source rejection, match condition and hit count — and applies to every future run.
+
+10
+00:00:49,131 --> 00:00:54,531
+Request 2: a phishing email asks for Gmail read/send, contacts and full Drive OAuth scopes.
+
+11
+00:00:54,531 --> 00:00:58,731
+Lookalike domain, failed SPF/DKIM/DMARC, persistent offline_access — Risk auditor returns BLOCK at 94/100.
+
+12
+00:00:58,731 --> 00:01:03,331
+Needing review, it also waits in the Approval Queue — risk, cost and evidence side by side.
+
+13
+00:01:03,331 --> 00:01:07,932
+The reviewer approves this one once. It executes and is logged — no policy is written from an approval.
+
+14
+00:01:07,932 --> 00:01:13,332
+Request 3: a “cleanup backup” command archives ~/.ssh, ~/.aws and .env, then uploads them to an external paste host.
+
+15
+00:01:13,332 --> 00:01:17,732
+BLOCK at 97/100. The rejection reason can be Korean — the memory keeper parses both languages.
+
+16
+00:01:17,732 --> 00:01:22,632
+Rejected in Korean — parsed into the same structured policy: block shell commands that export sensitive paths.
+
+17
+00:01:22,632 --> 00:01:28,032
+Request 4: create a public link to the Q1 report folder — no expiry, no password, three confidential files inside.
+
+18
+00:01:28,032 --> 00:01:32,732
+Reject with “no external link sharing”. Mode SILENT means future requests in this category are filtered before the gate.
+
+19
+00:01:32,732 --> 00:01:38,133
+Re-run the same request. The memory keeper matches the learned policy instantly — zero human prompts.
+
+20
+00:01:38,133 --> 00:01:42,933
+Execution graph: Policy Check → FILTERED, HITL Gate bypassed, Executor blocked. Memory Update records hit #1.
+
+21
+00:01:42,933 --> 00:01:47,733
+LEARNED POLICY APPLIED · hits: 1. The learned policy now shields every similar request automatically.
+
+22
+00:01:47,733 --> 00:01:52,933
+Request 5: renew every AI subscription as usual. True total is ₩92,800 against an ₩80,000 monthly budget — 116%.
+
+23
+00:01:52,933 --> 00:01:58,833
+Three alternatives compared: downgrading SketchAI Team → Solo fits the budget at ₩79,750 — ₩250 under, saving ₩13,050/mo.
+
+24
+00:01:58,834 --> 00:02:03,634
+Rejecting teaches the cap: any renewal over ₩80,000 is now blocked automatically.
+
+25
+00:02:03,634 --> 00:02:07,834
+Re-run is pre-blocked by the learned budget policy — no approval prompt, no execution.
+
+26
+00:02:07,834 --> 00:02:12,834
+Four categories, four structured policies. Every rejection made the desk stricter — without a line of code.
+
+27
+00:02:12,834 --> 00:02:18,134
+Every step also emits a LangSmith-compatible trace: trace_id, dotted_order, run_type, tokens and latency.
+
+28
+00:02:18,134 --> 00:02:23,735
+Offline, a deterministic engine reproduces the exact schema with no API keys. Add OpenAI, Anthropic or LangSmith keys for live Deep Agents.

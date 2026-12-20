@@ -1,0 +1,11 @@
+[project]
+name = "sentineldesk"
+version = "0.1.0"
+description = "Human-in-the-loop security desk for personal AI agents — Deep Agents planning, subagents, approval gate, long-term policy memory and LangSmith-compatible traces."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

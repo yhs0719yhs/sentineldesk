@@ -1,0 +1,10 @@
+# Optional live Deep Agents / LangChain / LangSmith pipeline
+# Install on top of requirements.txt when OPENAI_API_KEY / ANTHROPIC_API_KEY /
+# LANGSMITH_API_KEY are available. Without keys the app runs offline.
+-r requirements.txt
+deepagents==0.7.53
+langchain==1.7.0
+langchain-core==1.9.5
+langchain-openai==1.8.11
+langchain-anthropic==1.9.1
+langsmith==0.18.0

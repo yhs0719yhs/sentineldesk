@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Local runtime artifacts (run traces & temporary stores)
+traces/run_*.json
+traces/*.tmp
+memory/*.tmp
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

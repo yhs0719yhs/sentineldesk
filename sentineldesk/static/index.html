@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#070a0f">
+  <title>SentinelDesk — Human-in-the-loop security desk</title>
+  <meta name="description" content="SentinelDesk intercepts payment, email, terminal and file-sharing requests before an AI agent acts — with Deep Agents planning, subagents, a human approval gate and long-term policy memory.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070a0f'/%3E%3Cpath d='M16 5 25 8.4v6.9c0 5.4-3.7 9.5-9 11.7-5.3-2.2-9-6.3-9-11.7V8.4L16 5Z' fill='none' stroke='%235fe3c0' stroke-width='1.8'/%3E%3Cpath d='M11 16h10' stroke='%235fe3c0' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%235fe3c0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="grid-lines"></div>
+    <div class="noise"></div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <button class="brand" type="button" data-nav="workbench" aria-label="SentinelDesk home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="30" height="30" fill="none">
+            <path d="M16 3 27 7.1v7.7c0 6.1-4.2 10.7-11 13.2C9.2 25.5 5 20.9 5 14.8V7.1L16 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M10.2 15.6h11.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="16" cy="15.6" r="2.6" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Sentinel<span>Desk</span></span>
+          <span class="brand-tag">Human-in-the-loop security desk</span>
+        </span>
+      </button>
+
+      <div class="topbar-meta">
+        <button class="mode-pill" id="modePill" type="button" title="Engine mode — click to inspect">
+          <span class="pulse" aria-hidden="true"></span>
+          <span id="modeText">OFFLINE · DETERMINISTIC</span>
+        </button>
+        <div class="top-stat">
+          <span class="top-stat-label">TRACE</span>
+          <span class="mono" id="topTrace">—</span>
+        </div>
+        <div class="top-stat">
+          <span class="top-stat-label">TOKENS</span>
+          <span class="mono" id="topTokens">0</span>
+        </div>
+        <div class="top-stat hide-md">
+          <span class="top-stat-label">POLICIES</span>
+          <span class="mono" id="topPolicies">0</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside class="sidebar">
+        <nav class="nav" aria-label="Primary">
+          <button class="nav-item active" type="button" data-view="workbench">
+            <span class="nav-ico" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none"><path d="M3 4.5h14M3 10h9M3 15.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="15.4" cy="10" r="1.6" fill="currentColor"/></svg>
+            </span>
+            <span class="nav-label">Workbench</span>
+            <span class="nav-kicker">01</span>
+          </button>
+          <button class="nav-item" type="button" data-view="approvals">
+            <span class="nav-ico" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none"><path d="M10 2.6 16 4.8v4.4c0 3.7-2.4 6.5-6 8.2-3.6-1.7-6-4.5-6-8.2V4.8L10 2.6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m7.6 10 1.8 1.8 3.2-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="nav-label">Approvals</span>
+            <span class="badge" id="navApprovalBadge">0</span>
+          </button>
+          <button class="nav-item" type="button" data-view="memory">
+            <span class="nav-ico" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none"><path d="M4 5.5c0-1.4 2.7-2.5 6-2.5s6 1.1 6 2.5S13.3 8 10 8 4 6.9 4 5.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M4 5.5v4.5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5.5M4 10v4.5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V10" stroke="currentColor" stroke-width="1.5"/></svg>
+            </span>
+            <span class="nav-label">Memory</span>
+            <span class="nav-kicker" id="navMemoryCount">0</span>
+          </button>
+          <button class="nav-item" type="button" data-view="traces">
+            <span class="nav-ico" aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="17" height="17" fill="none"><path d="M4 4v12M4 6h4.5l2 2H16v8H4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="nav-label">Traces</span>
+            <span class="nav-kicker">04</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-block">
+          <div class="sidebar-title"><span>Presets</span><span class="sidebar-title-hint">05 scenarios</span></div>
+          <div class="scenario-list" id="scenarioList"></div>
+        </div>
+
+        <div class="sidebar-foot">
+          <div class="foot-line"><span class="dot mint"></span>Baseline guardrails active</div>
+          <p class="foot-note">WARN / BLOCK actions pause here until a human approves or rejects them.</p>
+        </div>
+      </aside>
+
+      <main class="main">
+        <!-- ============================================================ WORKBENCH -->
+        <section class="view active" id="view-workbench" data-view="workbench">
+          <div class="hero">
+            <div class="hero-copy">
+              <div class="overline"><span class="overline-line"></span>LIVE AGENT WORKBENCH</div>
+              <h1>Intercept. Verify.<br><em>Then decide.</em></h1>
+              <p class="hero-sub">Every payment, OAuth grant, shell command and share link is decomposed, audited and held at a human gate before an agent can act.</p>
+            </div>
+            <div class="hero-side">
+              <div class="hero-metric">
+                <span class="hm-label">ENGINE</span>
+                <span class="hm-value" id="engineName">Deterministic</span>
+              </div>
+              <div class="hero-metric">
+                <span class="hm-label">INTERCEPTED</span>
+                <span class="hm-value" id="statIntercepted">0</span>
+              </div>
+              <div class="hero-metric">
+                <span class="hm-label">LEARNED RULES</span>
+                <span class="hm-value" id="statRules">0</span>
+              </div>
+            </div>
+          </div>
+
+          <form class="composer" id="promptForm" autocomplete="off">
+            <div class="composer-field">
+              <span class="composer-glyph" aria-hidden="true">›</span>
+              <textarea id="promptInput" rows="2" maxlength="2000" placeholder="Ask the agent to pay, renew, share, grant access or run a command..." spellcheck="false" aria-label="Agent request"></textarea>
+            </div>
+            <div class="composer-bar">
+              <div class="quick-row" id="quickRow"></div>
+              <div class="composer-btns">
+                <button type="button" class="btn btn-ghost" id="clearBtn">Clear</button>
+                <button type="submit" class="btn btn-primary" id="runBtn">
+                  <span id="runBtnLabel">Deploy agent</span>
+                  <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="mobile-presets" id="mobilePresets" aria-label="Preset scenarios"></div>
+
+          <section class="panel graph-panel">
+            <header class="panel-head">
+              <div>
+                <h2>Execution graph</h2>
+                <p class="panel-sub" id="graphSub">Awaiting a request · planner → subagents → HITL gate → memory</p>
+              </div>
+              <span class="panel-tag" id="graphCounter">0 / 7</span>
+            </header>
+            <div class="graph-scroll"><div class="graph" id="graph"></div></div>
+          </section>
+
+          <div class="workbench-grid">
+            <div class="col-main">
+              <section class="panel plan-panel">
+                <header class="panel-head">
+                  <div>
+                    <h2>Task plan</h2>
+                    <p class="panel-sub" id="planSub">Planning &amp; task decomposition</p>
+                  </div>
+                  <span class="panel-tag" id="planCounter">0 / 0</span>
+                </header>
+                <ol class="plan-list" id="planList"></ol>
+              </section>
+
+              <section class="panel timeline-panel">
+                <header class="panel-head">
+                  <div>
+                    <h2>Trace timeline</h2>
+                    <p class="panel-sub" id="timelineSub">Step-by-step latency, tokens and JSON detail</p>
+                  </div>
+                  <span class="panel-tag mono" id="timelineTotals">0 steps</span>
+                </header>
+                <div class="timeline" id="timeline"></div>
+              </section>
+            </div>
+
+            <aside class="col-side">
+              <section class="panel verdict-panel" id="verdictPanel" aria-live="polite">
+                <!-- rendered by app.js -->
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================================================ APPROVALS -->
+        <section class="view" id="view-approvals" data-view="approvals" hidden>
+          <header class="view-head">
+            <div class="overline"><span class="overline-line"></span>HUMAN-IN-THE-LOOP GATE</div>
+            <h1>Approval <em>queue.</em></h1>
+            <p class="hero-sub">WARN and BLOCK actions wait here. Nothing executes until you approve it — reject with a reason and SentinelDesk turns it into a rule.</p>
+          </header>
+          <div id="approvalsList" class="approvals-list"></div>
+          <div class="section-split">
+            <div class="section-head"><h2 class="section-title">Recent decisions</h2><span class="section-hint" id="decisionCount">0 runs</span></div>
+            <div id="decisionHistory" class="history-list"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================ MEMORY -->
+        <section class="view" id="view-memory" data-view="memory" hidden>
+          <header class="view-head view-head-row">
+            <div>
+              <div class="overline"><span class="overline-line"></span>LONG-TERM MEMORY</div>
+              <h1>Policies that <em>stick.</em></h1>
+              <p class="hero-sub">Structured rules learned from every rejection — stored in <code>memory/learned_policies.json</code> and applied before any future action reaches the gate.</p>
+            </div>
+            <div class="view-head-actions">
+              <button class="btn btn-danger-ghost" id="resetMemoryBtn" type="button">Reset all policies</button>
+            </div>
+          </header>
+          <div class="memory-stats" id="memoryStats"></div>
+          <div class="memory-layout">
+            <div class="memory-main">
+              <div class="panel-head bare">
+                <div><h2>Learned policies</h2><p class="panel-sub">Applied automatically · toggle to suspend</p></div>
+                <span class="panel-tag" id="memoryRuleCount">0 rules</span>
+              </div>
+              <div id="policyList" class="policy-list"></div>
+            </div>
+            <aside class="memory-side">
+              <div class="panel-head bare">
+                <div><h2>Built-in guardrails</h2><p class="panel-sub">Always on · read-only</p></div>
+              </div>
+              <div id="guardrailList" class="guardrail-list"></div>
+              <div class="memory-file">
+                <span class="mf-label">STORE</span>
+                <code>memory/learned_policies.json</code>
+                <span id="memoryUpdated" class="mf-time"></span>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ============================================================ TRACES -->
+        <section class="view" id="view-traces" data-view="traces" hidden>
+          <header class="view-head">
+            <div class="overline"><span class="overline-line"></span>LANGSMITH-COMPATIBLE TRACES</div>
+            <h1>Every step, <em>on record.</em></h1>
+            <p class="hero-sub">Each run emits a LangSmith run tree (id, trace_id, dotted_order, run_type, extra.metadata tokens &amp; latency). Offline and live pipelines share the same schema.</p>
+          </header>
+          <div class="traces-layout">
+            <div class="trace-list-panel">
+              <div class="panel-head bare">
+                <div><h2>Runs</h2><p class="panel-sub" id="traceCount">0 runs</p></div>
+              </div>
+              <div id="traceRunList" class="trace-run-list"></div>
+            </div>
+            <div class="trace-view-panel">
+              <header class="trace-head">
+                <div>
+                  <span class="trace-head-label">TRACE ID</span>
+                  <code id="traceIdLabel">—</code>
+                </div>
+                <button class="btn btn-ghost btn-small" id="copyTraceBtn" type="button">Copy JSON</button>
+              </header>
+              <pre class="trace-json" id="traceJson">{}</pre>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button class="mnav-item active" type="button" data-view="workbench">
+        <svg viewBox="0 0 20 20" width="19" height="19" fill="none" aria-hidden="true"><path d="M3 4.5h14M3 10h9M3 15.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="15.4" cy="10" r="1.6" fill="currentColor"/></svg>
+        <span>Workbench</span>
+      </button>
+      <button class="mnav-item" type="button" data-view="approvals">
+        <span class="mnav-ico-wrap"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" aria-hidden="true"><path d="M10 2.6 16 4.8v4.4c0 3.7-2.4 6.5-6 8.2-3.6-1.7-6-4.5-6-8.2V4.8L10 2.6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m7.6 10 1.8 1.8 3.2-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="mnav-badge" id="mnavApprovalBadge">0</span></span>
+        <span>Approvals</span>
+      </button>
+      <button class="mnav-item" type="button" data-view="memory">
+        <svg viewBox="0 0 20 20" width="19" height="19" fill="none" aria-hidden="true"><path d="M4 5.5c0-1.4 2.7-2.5 6-2.5s6 1.1 6 2.5S13.3 8 10 8 4 6.9 4 5.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M4 5.5v4.5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5.5M4 10v4.5c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V10" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span>Memory</span>
+      </button>
+      <button class="mnav-item" type="button" data-view="traces">
+        <svg viewBox="0 0 20 20" width="19" height="19" fill="none" aria-hidden="true"><path d="M4 4v12M4 6h4.5l2 2H16v8H4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Traces</span>
+      </button>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

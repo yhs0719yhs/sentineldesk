@@ -1,0 +1,20 @@
+{
+  "output": "docs/sentineldesk-demo.mp4",
+  "duration_s": 148.27,
+  "width": 1280,
+  "height": 720,
+  "codec": "h264",
+  "pix_fmt": "yuv420p",
+  "fps": "30/1",
+  "size_bytes": 11131168,
+  "cues": 28,
+  "frames": [
+    "docs/screenshots/demo-frame-01.png",
+    "docs/screenshots/demo-frame-02.png",
+    "docs/screenshots/demo-frame-03.png",
+    "docs/screenshots/demo-frame-04.png",
+    "docs/screenshots/demo-frame-05.png",
+    "docs/screenshots/demo-frame-06.png",
+    "docs/screenshots/demo-frame-07.png"
+  ]
+}
